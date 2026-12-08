@@ -1,7 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cerradovivo/pages/especies_page.dart';
+
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
+
+  void _abrir(BuildContext context, Widget pagina) {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => pagina));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,23 +20,28 @@ class HomePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 24),
-              const Icon(Icons.park, size:96, color:Color.fromARGB(255, 74, 191, 78)),
+              const Icon(Icons.park, size:96, color: Color.fromARGB(255, 220, 234, 27)),
               const SizedBox(height: 16),
               Text(
-                'Conheça o Cerrado e suas espécies!',
-                style: Theme.of(context).textTheme.headlineSmall,
+                'Conheça o cerrado e suas espécies.',
+                style: Theme.of(context).textTheme.headlineMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'O Cerrado é o segundo maior bioma do Brasil, conhecido por sua biodiversidade única e paisagens deslumbrantes. Explore as espécies de fauna e flora que habitam essa região e descubra a importância da conservação ambiental.',
+                'A Savana mais biodiversa do mundo e berço das águas do Brasil.',
                 textAlign: TextAlign.center,
               ),
               const Spacer(),
+             FilledButton.icon(
+                onPressed: () => _abrir(context, const EspeciesPage()),
+                icon: const Icon(Icons.search),
+                label: const Text('Explorar espécies'),
+              ),
             ],
-          ),
+          )
         ),
       ),
     );
   }
-}
+} 
