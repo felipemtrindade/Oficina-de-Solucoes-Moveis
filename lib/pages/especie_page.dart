@@ -37,7 +37,7 @@ class _EspeciesPageState extends State <EspeciesPage> {
                 ButtonSegment(value: _Filtro.fauna, label: Text('Fauna'), 
                 icon: Icon(Icons.pets)),
                 ButtonSegment(value: _Filtro.flora, label: Text('Flora'),
-                icon: Icon(Icons.forest)),
+                icon: Icon(Icons.eco)),
               ],
               selected: {_filtro},
               onSelectionChanged: (selecionados) {
