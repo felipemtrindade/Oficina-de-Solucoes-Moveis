@@ -12,12 +12,26 @@ class NovoAvistamentoPage extends StatefulWidget {
   State<NovoAvistamentoPage> createState() => _NovoAvistamentoPageState();
 }
 
-class _NovoAvistamentoPageState extends State<NovoAvistamentoPage>{
-
+class _NovoAvistamentoPageState extends State<NovoAvistamentoPage> {
   final _formKey = GlobalKey<FormState>();
   final _localController = TextEditingController();
   Especie? _especie;
   int _quantidade = 1;
+  DateTime _data = DateUtils.dateOnly(DateTime.now());
+
+  Future<void> _escolherData() async {
+    final data = await showDatePicker(
+      context: context,
+      initialDate: _data,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+      helpText: 'Data do avistamento',
+      cancelText: 'Cancelar',
+      confirmText: 'Confirmar',
+    );
+    if (!mounted || data == null) return;
+    setState(() => _data = data);
+  }
 
   @override
   void dispose() {
@@ -25,86 +39,101 @@ class _NovoAvistamentoPageState extends State<NovoAvistamentoPage>{
     super.dispose();
   }
 
-  void salvar(){
-
-    if(!_formKey.currentState!.validate()) return;
+  void salvar() {
+    if (!_formKey.currentState!.validate()) return;
 
     context.read<AvistamentoProvider>().adicionar(
-        Avistamento(
-            local: _localController.text,
-            especie: _especie!,
-            quantidade: _quantidade,
-            data: DateTime.now(),
-        ), //Avistamento
+      Avistamento(
+        local: _localController.text,
+        especie: _especie!,
+        quantidade: _quantidade,
+        data: _data,
+      ), //Avistamento
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Avistamento registrado com sucesso!')),
+      const SnackBar(content: Text('Avistamento registrado com sucesso!')),
     );
     Navigator.pop(context);
+  }
 
-    }
-
-    @override
-    Widget build(BuildContext context){
-      return Scaffold(
-        appBar: AppBar(title: const Text('Novo Avistamento')),
-        body: Form (
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              DropdownButtonFormField<Especie>(
-                initialValue: _especie,
-                decoration: const InputDecoration(
-                  labelText: 'Espécie',
-                  border: OutlineInputBorder(),
-                ),
-                items: especiesCerrado
-                  .map((e) => DropdownMenuItem(
-                    value: e,
-                    child: Text(e.nome),
-                  ))
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Novo Avistamento')),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            DropdownButtonFormField<Especie>(
+              initialValue: _especie,
+              decoration: const InputDecoration(
+                labelText: 'Espécie',
+                border: OutlineInputBorder(),
+              ),
+              items: especiesCerrado
+                  .map((e) => DropdownMenuItem(value: e, child: Text(e.nome)))
                   .toList(),
-                onChanged: (value) => setState(()=> _especie = value),
-                validator: (value) => value == null ? 'Selecione uma espécie' : null
+              onChanged: (value) => setState(() => _especie = value),
+              validator: (value) =>
+                  value == null ? 'Selecione uma espécie' : null,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _localController,
+              decoration: const InputDecoration(
+                labelText: 'Local',
+                hintText: 'Ex.: Parque Nacional da Chapa dos Veadeiros',
+                border: OutlineInputBorder(),
               ),
-              const SizedBox(height: 16,),
-              TextFormField(
-                controller: _localController,
-                decoration: const InputDecoration(
-                  labelText: 'Local',
-                  hintText: 'Ex.: Parque Nacional da Chapa dos Veadeiros',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) => value == null || value.trim().length < 3 ? "Informe o local (Mínimo de 3 caracteres)" : null,
+              validator: (value) => value == null || value.trim().length < 3
+                  ? "Informe o local (Mínimo de 3 caracteres)"
+                  : null,
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.calendar_today),
+              title: const Text('Data do avistamento'),
+              subtitle: Text(
+                '${_data.day.toString().padLeft(2, '0')}/'
+                '${_data.month.toString().padLeft(2, '0')}/${_data.year}',
               ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Text('Quantidade'),
-                  IconButton(
-                    tooltip: 'Diminuir',
-                    onPressed: _quantidade > 1 ? () => setState(() => _quantidade--) : null,
-                    icon: const Icon(Icons.remove),
-                  ),
-                  Text('$_quantidade', style: Theme.of(context).textTheme.titleLarge),
-                  IconButton(
-                    tooltip: 'Aumentar',
-                    onPressed: () => setState(() => _quantidade++),
-                    icon: const Icon(Icons.add),
-                  ), 
-                  ]
+              trailing: const Icon(Icons.edit_calendar),
+              onTap: _escolherData,
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Text('Quantidade'),
+                IconButton(
+                  tooltip: 'Diminuir',
+                  onPressed: _quantidade > 1
+                      ? () => setState(() => _quantidade--)
+                      : null,
+                  icon: const Icon(Icons.remove),
                 ),
-                const SizedBox(height: 24),
+                Text(
+                  '$_quantidade',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                IconButton(
+                  tooltip: 'Aumentar',
+                  onPressed: () => setState(() => _quantidade++),
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
 
             FilledButton.icon(
               onPressed: salvar,
               icon: const Icon(Icons.save),
               label: const Text('Salvar'),
-            )
+            ),
           ],
-        )
+        ),
       ),
     );
   }
